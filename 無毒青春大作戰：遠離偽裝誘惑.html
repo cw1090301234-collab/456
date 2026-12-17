@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>無毒青春大作戰：遠離偽裝誘惑</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 清新薄荷綠、陽光黃與活力珊瑚配色 */
+        :root {
+            --bg-mint: #F4FBF8;
+            --tw-emerald: #059669;
+            --tw-sunshine: #F59E0B;
+            --tw-coral: #F43F5E;
+            --tw-sky: #0284C7;
+            --tw-navy: #1E293B;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-mint);
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--tw-navy);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 卡片浮動與彈跳動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.88); opacity: 0; }
+            70% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* 遊戲按鈕立體感 */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        /* 遊戲畫布背景 */
+        #arcadeCanvas {
+            touch-action: none;
+            background: linear-gradient(180deg, #E0F2FE 0%, #ECFDF5 78%, #A7F3D0 100%);
+        }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5">
+
+    <!-- 頂部導覽列（含雙模式快速切換與音效開關） -->
+    <header class="w-full max-w-2xl bg-white/95 backdrop-blur-md px-3.5 py-3 rounded-2xl shadow-sm border border-emerald-100 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="returnToMenu()">
+            <!-- 陽光青春盾牌徽章 SVG -->
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-black text-base sm:text-lg text-slate-800 tracking-tight leading-tight">無毒青春大作戰</h1>
+                <p class="text-[11px] sm:text-xs text-emerald-700 font-bold">遠離偽裝誘惑 • 專線 0800-770-885</p>
+            </div>
+        </div>
+
+        <!-- 導覽切換按鈕群 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="navQuizBtn" onclick="startQuizMode()" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-black transition cursor-pointer">
+                🕵️ 識毒考驗
+            </button>
+            <button id="navArcadeBtn" onclick="startArcadeMode()" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black transition cursor-pointer">
+                🏀 健康接接樂
+            </button>
+            <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center gap-1 text-xs font-bold cursor-pointer" title="切換音效">
+                <span id="soundIcon">🔊</span>
+                <span class="hidden sm:inline" id="soundText">音效開</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區容器 -->
+    <main class="w-full max-w-2xl flex-1 flex flex-col justify-center">
+
+        <!-- ==================== 1. 開始畫面 (START SCREEN) ==================== -->
+        <section id="startScreen" class="bg-white rounded-3xl shadow-xl border-2 border-emerald-100 p-6 sm:p-8 text-center animate-pop-in">
+            <!-- 陽光青春吉祥物插畫 (SVG) -->
+            <div class="w-28 h-28 mx-auto mb-4 relative animate-float">
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <!-- 陽光光芒外圈 -->
+                    <circle cx="60" cy="60" r="52" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" stroke-dasharray="8 6"/>
+                    <!-- 盾牌背景 -->
+                    <path d="M60 16 L96 31 V60 C96 84 80 99 60 106 C40 99 24 84 24 60 V31 L60 16 Z" fill="#10B981"/>
+                    <!-- 青春少年頭像 -->
+                    <circle cx="60" cy="62" r="24" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5"/>
+                    <!-- 活力髮型 -->
+                    <path d="M36 58 C36 38 84 38 84 58 C78 48 68 46 60 50 C52 46 42 48 36 58 Z" fill="#1E293B"/>
+                    <!-- 眼睛與腮紅 -->
+                    <circle cx="51" cy="61" r="3.2" fill="#1E293B"/>
+                    <circle cx="69" cy="61" r="3.2" fill="#1E293B"/>
+                    <ellipse cx="45" cy="66" rx="3.8" ry="2.2" fill="#FDA4AF"/>
+                    <ellipse cx="75" cy="66" rx="3.8" ry="2.2" fill="#FDA4AF"/>
+                    <!-- 自信微笑 -->
+                    <path d="M53 69 Q60 76 67 69" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute -bottom-1 right-0 bg-amber-400 text-amber-950 text-[11px] font-black px-2.5 py-0.5 rounded-full border-2 border-white shadow">無毒守護隊</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+                識破偽裝陷阱，守護無毒青春！
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 max-w-md mx-auto leading-relaxed">
+                新興毒品常偽裝成<strong class="text-rose-600">潮牌咖啡包、彩虹糖果、電子煙彈</strong>潛伏在生活周遭！快來學習實用拒毒技巧，成為無毒守護神！
+            </p>
+
+            <!-- 拒毒四大心法小卡 -->
+            <div class="grid grid-cols-4 gap-2 mb-6 bg-emerald-50/80 p-3 rounded-2xl border border-emerald-100">
+                <div class="bg-white p-2 rounded-xl shadow-xs">
+                    <div class="text-lg font-black text-rose-500">🙅 堅定</div>
+                    <div class="text-[11px] text-slate-600 font-bold mt-0.5">直接說不</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl shadow-xs">
+                    <div class="text-lg font-black text-amber-500">💬 轉移</div>
+                    <div class="text-[11px] text-slate-600 font-bold mt-0.5">巧妙換話題</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl shadow-xs">
+                    <div class="text-lg font-black text-emerald-600">🏃 遠離</div>
+                    <div class="text-[11px] text-slate-600 font-bold mt-0.5">快步離現場</div>
+                </div>
+                <div class="bg-white p-2 rounded-xl shadow-xs">
+                    <div class="text-lg font-black text-sky-600">📞 求助</div>
+                    <div class="text-[11px] text-slate-600 font-bold mt-0.5">打 0800-770-885</div>
+                </div>
+            </div>
+
+            <!-- 雙遊戲模式選擇按鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <button onclick="startQuizMode()" class="btn-game group relative bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white p-4 rounded-2xl text-left flex items-center gap-3.5 cursor-pointer">
+                    <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        🕵️‍♀️
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-100 uppercase tracking-wider">模式一 • 情境實戰</div>
+                        <div class="text-lg font-black">識毒拒毒大考驗</div>
+                        <div class="text-xs text-emerald-50 opacity-95">破解 5 大常見毒品偽裝陷阱</div>
+                    </div>
+                </button>
+
+                <button onclick="startArcadeMode()" class="btn-game group relative bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white p-4 rounded-2xl text-left flex items-center gap-3.5 cursor-pointer">
+                    <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
+                        🏀
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-amber-100 uppercase tracking-wider">模式二 • 反應挑戰</div>
+                        <div class="text-lg font-black">健康青春接接樂</div>
+                        <div class="text-xs text-amber-50 opacity-95">接住陽光能量、閃避偽裝毒物</div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. 狀態儀表板 (HUD) ==================== -->
+        <div id="gameHud" class="hidden w-full bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-2.5 mb-3 flex items-center justify-between">
+            <!-- 生命值 -->
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-500 mr-1">青春防禦</span>
+                <div id="heartsContainer" class="flex gap-1 text-lg sm:text-xl">
+                    <span>❤️</span><span>❤️</span><span>❤️</span>
+                </div>
+            </div>
+
+            <!-- 關卡 / 連擊與難度 -->
+            <div class="flex items-center gap-2">
+                <span id="comboBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black animate-bounce">
+                    🔥 2 Combo
+                </span>
+                <div class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-black" id="levelBadge">
+                    第 1 關 • 識毒新星
+                </div>
+            </div>
+
+            <!-- 分數 -->
+            <div class="text-right">
+                <span class="text-xs font-bold text-slate-500 block leading-none">無毒積分</span>
+                <span id="scoreDisplay" class="text-xl sm:text-2xl font-black text-amber-600 tabular-nums">0</span>
+            </div>
+        </div>
+
+        <!-- ==================== 3. 模式一：識毒拒毒大考驗 ==================== -->
+        <section id="quizScreen" class="hidden bg-white rounded-3xl shadow-xl border-2 border-emerald-100 p-5 sm:p-7 animate-pop-in">
+            <!-- 進度條 -->
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+                <span id="progressLabel">情境 1 / 5</span>
+                <span class="text-emerald-700">每題 +200 分</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+                <div id="quizProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <!-- 情境模擬卡片 -->
+            <div id="scenarioCard" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 mb-5 relative">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-200">
+                    <span id="scenarioTag" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-rose-100 text-rose-700">
+                        ☕ KTV 派對現場
+                    </span>
+                    <span id="scenarioStepHint" class="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-md">
+                        拒毒技巧：堅定說不 + 遠離現場
+                    </span>
+                </div>
+
+                <!-- 模擬情境內容 -->
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200 shadow-xs flex items-start gap-3">
+                    <div id="scenarioEmoji" class="text-3xl sm:text-4xl shrink-0 bg-amber-50 p-2 rounded-xl border border-amber-100">
+                        🌈
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1 font-bold" id="scenarioContext">場景：朋友生日聚會包廂</div>
+                        <p id="scenarioText" class="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                            在熱鬧的 KTV 包廂裡，有人拿出印著「小惡魔、彩虹卡通圖案」的潮牌即溶咖啡包，笑著說：「這是最新流行的提神能量飲，喝了超嗨，免費請你喝！」
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 問答標題 -->
+            <h3 class="font-black text-slate-800 text-base sm:text-lg mb-3 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 text-xs flex items-center justify-center shrink-0 font-black">?</span>
+                <span>面對這個誘惑，最聰明、安全的應對方式是？</span>
+            </h3>
+
+            <!-- 選項按鈕容器 -->
+            <div id="optionsContainer" class="space-y-2.5">
+                <!-- 由 JS 動態產生 -->
+            </div>
+
+            <!-- 即時解析與拒毒小知識回饋區 -->
+            <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-4 border-2 animate-pop-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedbackIcon" class="text-2xl sm:text-3xl shrink-0">🎉</div>
+                    <div class="flex-1">
+                        <h4 id="feedbackTitle" class="font-black text-base sm:text-lg mb-1">識破偽裝！成功守護自己！</h4>
+                        <p id="feedbackDetail" class="text-xs sm:text-sm leading-relaxed mb-3"></p>
+                        <div class="bg-white/90 rounded-xl p-2.5 text-xs font-bold text-slate-700 border border-black/5 space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px] shrink-0">拒毒絕招</span>
+                                <span id="feedbackTip">堅定說不、藉故離開現場！</span>
+                            </div>
+                            <div class="text-[11px] text-sky-700 font-bold pl-1">
+                                📞 24小時免費諮詢專線：0800-770-885（請請你、幫幫我）
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="nextQuestionBtn" onclick="nextQuestion()" class="btn-game mt-4 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base cursor-pointer">
+                    繼續下一個情境 ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 4. 模式二：健康青春接接樂 (ARCADE MODE) ==================== -->
+        <section id="arcadeScreen" class="hidden bg-white rounded-3xl shadow-xl border-2 border-amber-200 p-4 sm:p-5 animate-pop-in">
+            <!-- 頂部圖例與暫停/重來控制列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-amber-50/90 px-3 py-2 rounded-xl border border-amber-200 text-xs">
+                <div class="flex flex-wrap items-center gap-2.5 font-bold">
+                    <span class="text-emerald-700">🏀 健康能量 (+100)</span>
+                    <span class="text-sky-700">🛡️ 885守護盾 (+1❤️)</span>
+                    <span class="text-rose-600">☕煙彈/毒咖啡 (-1❤️)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="pauseBtn" onclick="togglePauseArcade()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-black hover:bg-amber-100 transition cursor-pointer">
+                        ⏸️ 暫停
+                    </button>
+                    <button onclick="startArcadeMode()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-black hover:bg-slate-100 transition cursor-pointer">
+                        🔄 重來
+                    </button>
+                </div>
+            </div>
+
+            <!-- 響應式畫布容器 -->
+            <div id="canvasWrapper" class="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border-2 border-emerald-200 shadow-inner">
+                <canvas id="arcadeCanvas" class="w-full h-full block"></canvas>
+
+                <!-- 浮動反毒知識橫幅 -->
+                <div id="arcadeTipBanner" class="absolute top-3 left-3 right-3 bg-white/92 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-emerald-100 shadow-xs flex items-center gap-2 pointer-events-none">
+                    <span class="bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">無毒快訊</span>
+                    <p id="arcadeTipText" class="text-xs font-bold text-slate-700 truncate">接住籃球與果汁累積連擊，閃避毒咖啡包與喪屍煙彈！</p>
+                </div>
+
+                <!-- 碰撞危險警告快閃提示 -->
+                <div id="hazardAlertOverlay" class="hidden absolute inset-0 bg-rose-500/20 border-4 border-rose-500 rounded-2xl flex items-center justify-center pointer-events-none">
+                    <div class="bg-rose-600 text-white px-4 py-2 rounded-2xl font-black text-base sm:text-lg shadow-lg animate-bounce">
+                        ⚠️ 遠離偽裝毒物！
+                    </div>
+                </div>
+
+                <!-- 暫停遮罩 -->
+                <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4">
+                    <div class="text-4xl mb-2">⏸️</div>
+                    <h4 class="text-xl font-black mb-3">遊戲暫停中</h4>
+                    <button onclick="togglePauseArcade()" class="btn-game px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black cursor-pointer">
+                        ▶️ 繼續挑戰
+                    </button>
+                </div>
+            </div>
+
+            <!-- 畫布外部觸控/點擊控制列（確保手機與平板操作流暢） -->
+            <div class="mt-4 flex items-center justify-center gap-4">
+                <button id="moveLeftBtn" class="btn-game flex-1 max-w-[170px] py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-emerald-100 text-slate-800 font-black text-lg flex items-center justify-center gap-2 border border-slate-300 cursor-pointer">
+                    ⬅️ 往左閃避
+                </button>
+                <button id="moveRightBtn" class="btn-game flex-1 max-w-[170px] py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-emerald-100 text-slate-800 font-black text-lg flex items-center justify-center gap-2 border border-slate-300 cursor-pointer">
+                    往右閃避 ➡️
+                </button>
+            </div>
+            <p class="text-center text-[11px] text-slate-400 mt-2">支援鍵盤方向鍵 ← →、滑鼠/手指拖曳畫面，或點擊左右按鈕</p>
+        </section>
+
+        <!-- ==================== 5. 結算畫面 (RESULT SCREEN) ==================== -->
+        <section id="resultScreen" class="hidden bg-white rounded-3xl shadow-xl border-2 border-emerald-100 p-6 sm:p-8 text-center animate-pop-in">
+            <div id="resultBadgeEmoji" class="text-6xl mb-3 animate-float">🏆</div>
+            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black mb-2" id="resultRankTitle">
+                台灣無毒青春守護神
+            </div>
+            <h2 id="resultHeading" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">
+                挑戰完成！成功守住健康青春！
+            </h2>
+            <p id="resultSummary" class="text-slate-600 text-sm mb-5">
+                你成功識破了各種偽裝成零食、電子煙與高薪打工的毒品陷阱！
+            </p>
+
+            <!-- 成績單卡片 -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+                <div class="bg-white p-3 rounded-xl shadow-xs">
+                    <div class="text-[11px] sm:text-xs text-slate-500 font-bold">最終無毒積分</div>
+                    <div id="finalScoreText" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">1000</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-xs">
+                    <div class="text-[11px] sm:text-xs text-slate-500 font-bold">達成防禦等級</div>
+                    <div id="finalLevelText" class="text-xl sm:text-2xl font-black text-amber-500 mt-1.5">Lv.5</div>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-xs">
+                    <div class="text-[11px] sm:text-xs text-slate-500 font-bold" id="finalStatLabel">最高連擊 / 答對</div>
+                    <div id="finalStatValue" class="text-xl sm:text-2xl font-black text-sky-600 mt-1.5">5 / 5</div>
+                </div>
+            </div>
+
+            <!-- 閃避危害回顧與反毒核心叮嚀 -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-left mb-6">
+                <h4 class="font-black text-emerald-900 text-sm mb-1.5 flex items-center gap-1.5">
+                    <span>🛡️</span> 青春防毒三大核心守則：
+                </h4>
+                <p id="dodgedSummaryText" class="text-xs text-emerald-800 font-bold mb-2 bg-white/80 px-2.5 py-1.5 rounded-lg border border-emerald-100">
+                    本局成功防範：偽裝毒咖啡包、喪屍煙彈、彩虹毒糖果、運毒車手陷阱！
+                </p>
+                <ul class="text-xs text-emerald-900 space-y-1 list-disc list-inside font-medium">
+                    <li><strong>不隨意接受陌生飲料</strong>，離開視線的飲料不再飲用。</li>
+                    <li><strong>不碰來路不明電子煙與咖啡包</strong>，警惕依托咪酯（喪屍煙彈）偽裝。</li>
+                    <li>遇到毒品誘惑或需要協助，請立即撥打 24 小時免付費專線 <strong>0800-770-885（請請你、幫幫我）</strong>。</li>
+                </ul>
+            </div>
+
+            <!-- 操作按鈕群 -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="replayCurrentMode()" class="btn-game flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base cursor-pointer">
+                    🔄 再挑戰一次
+                </button>
+                <button onclick="switchModeFromResult()" class="btn-game flex-1 py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-black text-base cursor-pointer">
+                    🎮 體驗另一種模式
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾官方資訊橫幅 -->
+    <footer class="w-full max-w-2xl mt-4 bg-white/90 border border-emerald-100 rounded-2xl px-4 py-2.5 text-center shadow-xs">
+        <p class="text-xs font-black text-emerald-800">
+            📞 毒品危害防制中心諮詢專線：<span class="text-rose-600 underline">0800-770-885（請請你、幫幫我）</span>
+        </p>
+        <p class="text-[11px] text-slate-500 mt-0.5 font-medium">
+            不隨意接受陌生飲料、不碰來路不明電子煙與咖啡包、勇敢向毒品說不！
+        </p>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 音效合成引擎（純程式碼合成生動音效，無需外部音檔）
+         * ============================================================================
+         */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = '音效開';
+                initAudio();
+                playTone(587.33, 'sine', 0.1, 0.15);
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = '靜音中';
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, volume = 0.2, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // 忽略瀏覽器音訊自動播放限制
+            }
+        }
+
+        const SFX = {
+            click: () => playTone(620, 'triangle', 0.08, 0.14),
+            coin: () => {
+                playTone(987.77, 'sine', 0.09, 0.18, 0);      // B5
+                playTone(1318.51, 'sine', 0.2, 0.18, 0.07);  // E6
+            },
+            correct: () => {
+                playTone(523.25, 'triangle', 0.11, 0.22, 0);    // C5
+                playTone(659.25, 'triangle', 0.11, 0.22, 0.09); // E5
+                playTone(783.99, 'triangle', 0.24, 0.24, 0.18); // G5
+            },
+            wrong: () => {
+                playTone(196, 'sawtooth', 0.18, 0.22, 0);
+                playTone(146.83, 'sawtooth', 0.3, 0.24, 0.14);
+            },
+            shield: () => {
+                playTone(440, 'sine', 0.1, 0.2, 0);
+                playTone(554.37, 'sine', 0.1, 0.2, 0.08);
+                playTone(880, 'sine', 0.24, 0.22, 0.16);
+            },
+            win: () => {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => playTone(n, 'triangle', 0.2, 0.22, idx * 0.1));
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. 遊戲全域狀態與反毒情境題庫（涵蓋台灣 5 大真實偽裝毒品陷阱）
+         * ============================================================================
+         */
+        let currentMode = 'menu'; // 'menu' | 'quiz' | 'arcade'
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+
+        const QUIZ_QUESTIONS = [
+            {
+                step: '堅定說不 + 遠離現場',
+                tag: '☕ KTV 派對即溶咖啡包',
+                tagColor: 'bg-rose-100 text-rose-700',
+                emoji: '🌈',
+                context: '場景：週末與朋友去 KTV 聚會慶生',
+                text: '包廂裡有陌生人拿出印著「小惡魔、彩虹卡通圖案」的潮牌即溶咖啡包，熱情推銷：「這是最新流行的能量咖啡，喝了超嗨，免費請你喝！」',
+                options: [
+                    { text: '既然免費又印著可愛卡通圖案，喝一口應該沒關係吧！', correct: false },
+                    { text: '果斷拒絕「我不喝來路不明的沖泡包」，並找藉口遠離該包廂！', correct: true },
+                    { text: '先收下來帶回家，等無聊的時候再泡來喝喝看。', correct: false }
+                ],
+                explanation: '新興毒品常混合多種成分，偽裝成「小惡魔、潮牌、卡通圖案」的即溶咖啡包或奶茶包，喝下極易引發心律不整、幻覺甚至猝死！',
+                tip: '【堅定說不 + 遠離現場】來路不明、包裝花俏無標示的沖泡包，絕對不碰、不收！'
+            },
+            {
+                step: '識破偽裝 + 轉移話題',
+                tag: '💨 喪屍煙彈 / 彩虹菸誘惑',
+                tagColor: 'bg-purple-100 text-purple-800',
+                emoji: '🧪',
+                context: '場景：下課後在撞球館或公園聊天',
+                text: '朋友遞來一支電子煙，神秘地說：「這是最近超紅的水果口味『放鬆煙彈』，抽起來飄飄然超紓壓，不是毒品啦，試一口看看！」',
+                options: [
+                    { text: '既然朋友說是合法水果味電子煙，抽一口給他面子。', correct: false },
+                    { text: '看包裝顏色很繽紛，先吸一口聞聞看味道再說。', correct: false },
+                    { text: '立刻拒絕！警惕可能含有「依托咪酯（喪屍煙彈）」，轉移話題約去打球。', correct: true }
+                ],
+                explanation: '近年常有不法分子將二級毒品「依托咪酯（俗稱喪屍煙彈）」混入電子煙油，吸食後會導致無法控制身體顫抖、意識混亂甚至昏迷危及生命！',
+                tip: '【轉移話題】電子煙本身即違法，來路不明的煙彈更常藏毒，千萬別因好奇嘗試！'
+            },
+            {
+                step: '提高警覺 + 尋求協助',
+                tag: '📦 高薪打工運毒車手陷阱',
+                tagColor: 'bg-amber-100 text-amber-800',
+                emoji: '💼',
+                context: '場景：滑手機看到社群網路徵才廣告',
+                text: '社群限時動態出現徵才廣告：「免經驗、工作輕鬆！只要幫忙領取海外包裹或送指定禮盒到飯店，一趟現領 5,000 元！」',
+                options: [
+                    { text: '這是常見的「運毒車手」詐騙陷阱！立刻封鎖檢舉並告知師長家長。', correct: true },
+                    { text: '賺零用錢的好機會，只要我不打開包裹就沒有法律責任！', correct: false },
+                    { text: '先提供自己的身分證與銀行帳戶給對方應徵看看。', correct: false }
+                ],
+                explanation: '販毒集團常以「高薪輕鬆跑腿」利誘青少年充當運毒車手！運輸毒品屬於重罪，即使辯稱「不知道裡面是什麼」仍可能面臨嚴重刑責。',
+                tip: '【尋求協助】不合理的高薪跑腿多藏非法勾當，遇可疑徵才可撥 165 或 0800-770-885 諮詢！'
+            },
+            {
+                step: '保持警覺 + 自我保護',
+                tag: '🥤 離席飲料防範液態藥物',
+                tagColor: 'bg-sky-100 text-sky-800',
+                emoji: '🍹',
+                context: '場景：參加跨年派對或夜店聚會',
+                text: '你去了一趟洗手間回來，發現桌上原本喝到一半的氣泡飲料，旁邊站著剛認識的陌生人，對方笑著說：「我剛剛順便幫你加滿冰塊了，快喝吧！」',
+                options: [
+                    { text: '謝謝對方的貼心，直接拿起來大口喝完。', correct: false },
+                    { text: '只要聞起來沒有怪味，代表飲料很安全可以繼續喝。', correct: false },
+                    { text: '絕不喝離開視線或已開封的飲料！禮貌婉拒並重新點一瓶未拆封飲品。', correct: true }
+                ],
+                explanation: 'FM2、GHB（神仙水）等液態毒品無色無味，溶入飲料後根本無法靠肉眼或氣味分辨！只要飲料離開過視線，就必須果斷放棄飲用。',
+                tip: '【自我保護】飲料不離手、不喝陌生人遞來的已開封飲品，保護自己最安全！'
+            },
+            {
+                step: '拒絕同儕壓力 + 撥打專線',
+                tag: '🫂 面對同儕慫恿與情緒低落',
+                tagColor: 'bg-emerald-100 text-emerald-800',
+                emoji: '🤝',
+                context: '場景：考試失利心情低落，好友在旁勸說',
+                text: '你因為最近壓力很大心情低落，同校學長拿出彩色糖果狀藥丸說：「吃一顆煩惱全忘光，不會上癮啦，大家心情不好都靠這個！」',
+                options: [
+                    { text: '堅定說「我不需要靠這個紓壓！」，並找信任的師長或撥打 0800-770-885 傾訴。', correct: true },
+                    { text: '怕被學長笑膽小沒義氣，只好勉強吃半顆試試看。', correct: false },
+                    { text: '認為「只用一次不會上癮」，先試一次解決眼前的壓力。', correct: false }
+                ],
+                explanation: '毒品只要碰一次就可能造成大腦神經不可逆的傷害與成癮！「不會上癮」是毒販最大的謊言，真正的友誼絕不會逼你傷害自己。',
+                tip: '【求助專線】壓力大時請找家人、輔導室或撥打 0800-770-885（請請你、幫幫我），永遠有人挺你！'
+            }
+        ];
+
+        // 街機模式輪播反毒知識庫
+        const ARCADE_TIPS = [
+            '☕ 警惕印有卡通、潮牌圖案的「偽裝毒咖啡包」，來路不明絕對不喝！',
+            '💨 遠離「依托咪酯（喪屍煙彈）」，拒絕任何人遞來的電子煙！',
+            '🍹 離開視線的飲料不要再喝，防範無色無味的液態毒品！',
+            '📞 24小時免費毒品危害防制中心專線：0800-770-885（請請你、幫幫我）！',
+            '🛡️ 接住「885 守護盾」可恢復生命值或獲得無敵保護罩喔！'
+        ];
+
+        /**
+         * ============================================================================
+         * 3. 畫面切換與通用 UI 控制
+         * ============================================================================
+         */
+        function showSection(sectionId) {
+            ['startScreen', 'quizScreen', 'arcadeScreen', 'resultScreen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            const isMenu = sectionId === 'startScreen';
+            document.getElementById('gameHud').classList.toggle('hidden', isMenu || sectionId === 'resultScreen');
+
+            // 高亮目前選中的導覽按鈕
+            const navQuiz = document.getElementById('navQuizBtn');
+            const navArcade = document.getElementById('navArcadeBtn');
+            navQuiz.classList.toggle('ring-2', currentMode === 'quiz');
+            navQuiz.classList.toggle('ring-emerald-500', currentMode === 'quiz');
+            navArcade.classList.toggle('ring-2', currentMode === 'arcade');
+            navArcade.classList.toggle('ring-amber-500', currentMode === 'arcade');
+        }
+
+        function updateHud() {
+            const heartsContainer = document.getElementById('heartsContainer');
+            let heartsHtml = '';
+            for (let i = 0; i < 3; i++) {
+                heartsHtml += i < lives
+                    ? '<span class="inline-block transition-transform duration-200 scale-100">❤️</span>'
+                    : '<span class="inline-block opacity-30 grayscale">🖤</span>';
+            }
+            heartsContainer.innerHTML = heartsHtml;
+
+            document.getElementById('scoreDisplay').textContent = score;
+            const rankNames = ['識毒新星', '警覺青年', '拒毒達人', '青春鬥士', '無毒守護神'];
+            const rankLabel = rankNames[Math.min(level - 1, rankNames.length - 1)];
+            document.getElementById('levelBadge').textContent = `第 ${level} 關 • ${rankLabel}`;
+        }
+
+        function returnToMenu() {
+            SFX.click();
+            stopArcadeLoop();
+            currentMode = 'menu';
+            showSection('startScreen');
+        }
+
+        function triggerShakeEffect() {
+            const main = document.querySelector('main');
+            main.classList.remove('animate-shake');
+            void main.offsetWidth;
+            main.classList.add('animate-shake');
+        }
+
+        /**
+         * ============================================================================
+         * 4. 模式一：識毒拒毒大考驗（5 大真實偽裝毒品情境）
+         * ============================================================================
+         */
+        let currentQuestionIndex = 0;
+        let questionAnswered = false;
+        let quizCorrectCount = 0;
+
+        function startQuizMode() {
+            SFX.click();
+            stopArcadeLoop();
+            currentMode = 'quiz';
+            score = 0;
+            lives = 3;
+            level = 1;
+            currentQuestionIndex = 0;
+            quizCorrectCount = 0;
+            document.getElementById('comboBadge').classList.add('hidden');
+            updateHud();
+            showSection('quizScreen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            questionAnswered = false;
+            const q = QUIZ_QUESTIONS[currentQuestionIndex];
+            level = currentQuestionIndex + 1;
+            updateHud();
+
+            // 更新進度條
+            const total = QUIZ_QUESTIONS.length;
+            const progress = ((currentQuestionIndex + 1) / total) * 100;
+            document.getElementById('progressLabel').textContent = `情境 ${currentQuestionIndex + 1} / ${total}`;
+            document.getElementById('quizProgressBar').style.width = `${progress}%`;
+
+            // 填入情境卡片內容
+            const tagEl = document.getElementById('scenarioTag');
+            tagEl.textContent = q.tag;
+            tagEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black ${q.tagColor}`;
+
+            document.getElementById('scenarioStepHint').textContent = `拒毒關鍵：${q.step}`;
+            document.getElementById('scenarioEmoji').textContent = q.emoji;
+            document.getElementById('scenarioContext').textContent = q.context;
+            document.getElementById('scenarioText').textContent = q.text;
+
+            // 產生選項按鈕
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            const labels = ['A', 'B', 'C'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition flex items-start gap-3 font-bold text-slate-700 text-sm sm:text-base cursor-pointer bg-white shadow-xs';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
+                    <span class="flex-1 leading-snug">${opt.text}</span>
+                `;
+                btn.onclick = () => handleQuizAnswer(idx);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+        }
+
+        function handleQuizAnswer(selectedIndex) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const q = QUIZ_QUESTIONS[currentQuestionIndex];
+            const isCorrect = q.options[selectedIndex].correct;
+            const allBtns = document.getElementById('optionsContainer').querySelectorAll('button');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-emerald-400', 'hover:bg-emerald-50/50');
+                if (q.options[idx].correct) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                    btn.querySelector('span').classList.replace('bg-slate-100', 'bg-emerald-500');
+                    btn.querySelector('span').classList.replace('text-slate-600', 'text-white');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                    btn.querySelector('span').classList.replace('bg-slate-100', 'bg-rose-500');
+                    btn.querySelector('span').classList.replace('text-slate-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackDetail = document.getElementById('feedbackDetail');
+            const feedbackTip = document.getElementById('feedbackTip');
+            const nextBtn = document.getElementById('nextQuestionBtn');
+
+            if (isCorrect) {
+                SFX.correct();
+                score += 200;
+                quizCorrectCount++;
+                feedbackBox.className = 'mt-5 rounded-2xl p-4 border-2 border-emerald-400 bg-emerald-50/95 animate-pop-in';
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = '太棒了！判斷正確！防毒意識滿分 (+200分)';
+                feedbackTitle.className = 'font-black text-base sm:text-lg mb-1 text-emerald-800';
+                feedbackDetail.className = 'text-xs sm:text-sm leading-relaxed mb-3 text-emerald-950 font-medium';
+                feedbackDetail.textContent = `做得好！${q.explanation}`;
+            } else {
+                SFX.wrong();
+                lives = Math.max(0, lives - 1);
+                triggerShakeEffect();
+                feedbackBox.className = 'mt-5 rounded-2xl p-4 border-2 border-rose-400 bg-rose-50/95 animate-pop-in';
+                feedbackIcon.textContent = '⚠️';
+                feedbackTitle.textContent = '答錯了！小心這個陷阱！防禦 -1';
+                feedbackTitle.className = 'font-black text-base sm:text-lg mb-1 text-rose-800';
+                feedbackDetail.className = 'text-xs sm:text-sm leading-relaxed mb-3 text-rose-950 font-medium';
+                feedbackDetail.textContent = `判斷錯誤，這其實很危險！${q.explanation}`;
+            }
+
+            updateHud();
+            feedbackTip.textContent = q.tip;
+
+            if (lives <= 0) {
+                nextBtn.textContent = '查看反毒挑戰成績 📊';
+            } else if (currentQuestionIndex >= QUIZ_QUESTIONS.length - 1) {
+                nextBtn.textContent = '完成所有情境！領取無毒勳章 🏆';
+            } else {
+                nextBtn.textContent = '繼續下一個情境 ➡️';
+            }
+
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            SFX.click();
+            if (lives <= 0 || currentQuestionIndex >= QUIZ_QUESTIONS.length - 1) {
+                showResultScreen();
+            } else {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. 模式二：健康青春接接樂 (HTML5 Canvas 60fps 反應小遊戲)
+         * ============================================================================
+         */
+        let arcadeRunning = false;
+        let arcadePaused = false;
+        let arcadeAnimId = null;
+        let canvas, ctx;
+        let player = { x: 0, y: 0, targetX: 0, invincibleTimer: 0 };
+        let fallingItems = [];
+        let floatingTexts = [];
+        let spawnTimer = 0;
+        let lastFrameTime = 0;
+        let tipCycleTimer = 0;
+        let tipIndex = 0;
+        let comboCount = 0;
+        let maxCombo = 0;
+        let dodgedHazards = new Set();
+        let keysPressed = { left: false, right: false };
+
+        // 掉落物種類定義（健康能量 vs 偽裝毒品陷阱）
+        const ITEM_TYPES = [
+            { type: 'good', emoji: '🏀', label: '運動籃球', points: 100, weight: 16 },
+            { type: 'good', emoji: '🧃', label: '健康果汁', points: 100, weight: 14 },
+            { type: 'good', emoji: '🎧', label: '陽光音樂', points: 100, weight: 11 },
+            { type: 'good', emoji: '📚', label: '好書能量', points: 120, weight: 9 },
+            { type: 'shield', emoji: '🛡️', label: '885守護盾', points: 200, weight: 6 },
+            { type: 'hazard', emoji: '☕', label: '毒咖啡包', damage: 1, weight: 16 },
+            { type: 'hazard', emoji: '💨', label: '喪屍煙彈', damage: 1, weight: 13 },
+            { type: 'hazard', emoji: '🍬', label: '彩虹毒糖', damage: 1, weight: 9 },
+            { type: 'hazard', emoji: '✉️', label: '高薪運毒陷阱', damage: 1, weight: 6 }
+        ];
+
+        function startArcadeMode() {
+            SFX.click();
+            stopArcadeLoop();
+            currentMode = 'arcade';
+            score = 0;
+            lives = 3;
+            level = 1;
+            comboCount = 0;
+            maxCombo = 0;
+            dodgedHazards.clear();
+            fallingItems = [];
+            floatingTexts = [];
+            spawnTimer = 0;
+            tipCycleTimer = 0;
+            arcadePaused = false;
+
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('hazardAlertOverlay').classList.add('hidden');
+            document.getElementById('pauseBtn').textContent = '⏸️ 暫停';
+            updateComboUI();
+            updateHud();
+            showSection('arcadeScreen');
+
+            canvas = document.getElementById('arcadeCanvas');
+            ctx = canvas.getContext('2d');
+            resizeArcadeCanvas();
+
+            player.x = canvas.width / 2;
+            player.targetX = player.x;
+            player.y = canvas.height - 52;
+            player.invincibleTimer = 0;
+
+            arcadeRunning = true;
+            lastFrameTime = performance.now();
+            arcadeAnimId = requestAnimationFrame(arcadeLoop);
+        }
+
+        function stopArcadeLoop() {
+            arcadeRunning = false;
+            arcadePaused = false;
+            if (arcadeAnimId) {
+                cancelAnimationFrame(arcadeAnimId);
+                arcadeAnimId = null;
+            }
+        }
+
+        function togglePauseArcade() {
+            if (!arcadeRunning) return;
+            SFX.click();
+            arcadePaused = !arcadePaused;
+            const overlay = document.getElementById('pauseOverlay');
+            const btn = document.getElementById('pauseBtn');
+            if (arcadePaused) {
+                overlay.classList.remove('hidden');
+                btn.textContent = '▶️ 繼續';
+            } else {
+                overlay.classList.add('hidden');
+                btn.textContent = '⏸️ 暫停';
+                lastFrameTime = performance.now();
+                arcadeAnimId = requestAnimationFrame(arcadeLoop);
+            }
+        }
+
+        function updateComboUI() {
+            const badge = document.getElementById('comboBadge');
+            if (comboCount >= 2 && currentMode === 'arcade') {
+                badge.textContent = `🔥 ${comboCount} 連擊!`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function resizeArcadeCanvas() {
+            const wrapper = document.getElementById('canvasWrapper');
+            if (!wrapper || !canvas) return;
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+            player.y = canvas.height - 52;
+            player.x = Math.max(36, Math.min(canvas.width - 36, player.x || canvas.width / 2));
+            player.targetX = player.x;
+        }
+
+        window.addEventListener('resize', () => {
+            if (currentMode === 'arcade') {
+                resizeArcadeCanvas();
+            }
+        });
+
+        // 鍵盤方向鍵控制
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = false;
+        });
+
+        // 螢幕下方按鈕長按控制
+        const leftBtn = document.getElementById('moveLeftBtn');
+        const rightBtn = document.getElementById('moveRightBtn');
+
+        ['mousedown', 'touchstart'].forEach(evt => {
+            leftBtn.addEventListener(evt, (e) => { e.preventDefault(); keysPressed.left = true; });
+            rightBtn.addEventListener(evt, (e) => { e.preventDefault(); keysPressed.right = true; });
+        });
+        ['mouseup', 'mouseleave', 'touchend'].forEach(evt => {
+            leftBtn.addEventListener(evt, () => { keysPressed.left = false; });
+            rightBtn.addEventListener(evt, () => { keysPressed.right = false; });
+        });
+
+        // 畫布指標/觸控拖曳移動
+        const arcadeCanvasEl = document.getElementById('arcadeCanvas');
+        arcadeCanvasEl.addEventListener('pointermove', (e) => {
+            if (!arcadeRunning || arcadePaused) return;
+            const rect = canvas.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            player.targetX = Math.max(36, Math.min(canvas.width - 36, relX));
+        });
+        arcadeCanvasEl.addEventListener('pointerdown', (e) => {
+            if (!arcadeRunning || arcadePaused) return;
+            const rect = canvas.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            player.targetX = Math.max(36, Math.min(canvas.width - 36, relX));
+        });
+
+        function spawnFallingItem() {
+            const totalWeight = ITEM_TYPES.reduce((sum, item) => sum + item.weight, 0);
+            let rand = Math.random() * totalWeight;
+            let chosen = ITEM_TYPES[0];
+            for (const item of ITEM_TYPES) {
+                if (rand < item.weight) {
+                    chosen = item;
+                    break;
+                }
+                rand -= item.weight;
+            }
+
+            const margin = 42;
+            const x = margin + Math.random() * (canvas.width - margin * 2);
+            const baseSpeed = 165 + (level - 1) * 40 + Math.random() * 55;
+
+            fallingItems.push({
+                ...chosen,
+                x,
+                y: -30,
+                speed: baseSpeed
+            });
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({ x, y, text, color, alpha: 1, vy: -58 });
+        }
+
+        function showHazardWarningPopup() {
+            const overlay = document.getElementById('hazardAlertOverlay');
+            overlay.classList.remove('hidden');
+            clearTimeout(overlay._hideTimeout);
+            overlay._hideTimeout = setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 550);
+        }
+
+        function arcadeLoop(now) {
+            if (!arcadeRunning || arcadePaused) return;
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+            lastFrameTime = now;
+
+            // 難度隨分數升級
+            const newLevel = Math.min(5, Math.floor(score / 600) + 1);
+            if (newLevel !== level) {
+                level = newLevel;
+                updateHud();
+            }
+
+            // 無敵護盾倒數
+            if (player.invincibleTimer > 0) {
+                player.invincibleTimer = Math.max(0, player.invincibleTimer - dt);
+            }
+
+            // 輪播反毒小知識
+            tipCycleTimer += dt;
+            if (tipCycleTimer > 4.5) {
+                tipCycleTimer = 0;
+                tipIndex = (tipIndex + 1) % ARCADE_TIPS.length;
+                document.getElementById('arcadeTipText').textContent = ARCADE_TIPS[tipIndex];
+            }
+
+            // 玩家平滑移動
+            const moveSpeed = 460;
+            if (keysPressed.left) player.targetX -= moveSpeed * dt;
+            if (keysPressed.right) player.targetX += moveSpeed * dt;
+            player.targetX = Math.max(36, Math.min(canvas.width - 36, player.targetX));
+            player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
+
+            // 生成掉落物
+            spawnTimer += dt;
+            const spawnInterval = Math.max(0.4, 1.0 - (level - 1) * 0.12);
+            if (spawnTimer >= spawnInterval) {
+                spawnTimer = 0;
+                spawnFallingItem();
+            }
+
+            // 清空畫布並繪製清新背景
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawArcadeBackground();
+
+            // 更新與繪製掉落物
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.y += item.speed * dt;
+
+                // 繪製掉落物圓形徽章
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(item.x, item.y, 24, 0, Math.PI * 2);
+                if (item.type === 'hazard') {
+                    ctx.fillStyle = 'rgba(254, 226, 226, 0.94)';
+                    ctx.strokeStyle = '#F43F5E';
+                } else if (item.type === 'shield') {
+                    ctx.fillStyle = 'rgba(224, 242, 254, 0.95)';
+                    ctx.strokeStyle = '#0284C7';
+                } else {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                    ctx.strokeStyle = '#10B981';
+                }
+                ctx.lineWidth = 2.5;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '25px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(item.emoji, item.x, item.y + 1);
+
+                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = item.type === 'hazard' ? '#BE123C' : (item.type === 'shield' ? '#0369A1' : '#065F46');
+                ctx.fillText(item.label, item.x, item.y + 35);
+                ctx.restore();
+
+                // 碰撞偵測
+                const dist = Math.hypot(item.x - player.x, item.y - player.y);
+                if (dist < 48) {
+                    if (item.type === 'hazard') {
+                        if (player.invincibleTimer > 0) {
+                            // 護盾抵擋危害！
+                            SFX.shield();
+                            dodgedHazards.add(item.label);
+                            addFloatingText(player.x, player.y - 42, `護盾彈開 ${item.label}！`, '#0284C7');
+                        } else {
+                            SFX.wrong();
+                            lives = Math.max(0, lives - 1);
+                            comboCount = 0;
+                            updateComboUI();
+                            triggerShakeEffect();
+                            showHazardWarningPopup();
+                            addFloatingText(player.x, player.y - 42, `誤觸${item.label}！-1❤️`, '#E11D48');
+                        }
+                    } else if (item.type === 'shield') {
+                        SFX.shield();
+                        player.invincibleTimer = 4.5; // 4.5 秒無敵保護罩
+                        if (lives < 3) {
+                            lives++;
+                            addFloatingText(player.x, player.y - 42, `885守護盾 +1❤️ & 無敵！`, '#0284C7');
+                        } else {
+                            score += item.points;
+                            addFloatingText(player.x, player.y - 42, `守護盾 +${item.points} & 無敵！`, '#0284C7');
+                        }
+                    } else {
+                        SFX.coin();
+                        comboCount++;
+                        maxCombo = Math.max(maxCombo, comboCount);
+                        updateComboUI();
+                        const bonus = comboCount >= 3 ? Math.min(100, (comboCount - 2) * 20) : 0;
+                        const totalPts = item.points + bonus;
+                        score += totalPts;
+                        addFloatingText(player.x, player.y - 42, bonus > 0 ? `+${totalPts} (連擊!)` : `+${totalPts}`, '#D97706');
+                    }
+
+                    updateHud();
+                    fallingItems.splice(i, 1);
+
+                    if (lives <= 0) {
+                        stopArcadeLoop();
+                        setTimeout(showResultScreen, 380);
+                        return;
+                    }
+                    continue;
+                }
+
+                // 成功閃避並落地
+                if (item.y > canvas.height + 45) {
+                    if (item.type === 'hazard') {
+                        dodgedHazards.add(item.label);
+                    }
+                    fallingItems.splice(i, 1);
+                }
+            }
+
+            // 繪製主角「陽光無毒少年」
+            drawYouthCharacter(player.x, player.y, player.invincibleTimer > 0);
+
+            // 更新與繪製飄浮得分文字
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.alpha -= dt * 1.15;
+                if (ft.alpha <= 0) {
+                    floatingTexts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = '900 16px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = ft.color;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            arcadeAnimId = requestAnimationFrame(arcadeLoop);
+        }
+
+        function drawArcadeBackground() {
+            // 遠景陽光與山丘草地
+            ctx.save();
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 55, 65, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(167, 243, 208, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height);
+            ctx.lineTo(0, canvas.height - 68);
+            ctx.quadraticCurveTo(canvas.width * 0.28, canvas.height - 125, canvas.width * 0.55, canvas.height - 62);
+            ctx.quadraticCurveTo(canvas.width * 0.8, canvas.height - 110, canvas.width, canvas.height - 58);
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#10B981';
+            ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
+            ctx.restore();
+        }
+
+        function drawYouthCharacter(x, y, hasShield) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // 若有 885 守護盾效果，繪製發光保護罩
+            if (hasShield) {
+                ctx.strokeStyle = 'rgba(2, 132, 199, 0.75)';
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(0, 2, 42, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 地面陰影
+            ctx.fillStyle = 'rgba(0,0,0,0.12)';
+            ctx.beginPath();
+            ctx.ellipse(0, 34, 28, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 活力運動衫身體
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.roundRect(-22, 12, 44, 22, 10);
+            ctx.fill();
+
+            // 頭部
+            ctx.fillStyle = '#FFEDD5';
+            ctx.strokeStyle = '#EA580C';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, -4, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 青春運動鴨舌帽
+            ctx.fillStyle = '#F59E0B';
+            ctx.beginPath();
+            ctx.arc(0, -8, 22, Math.PI, 0);
+            ctx.fill();
+            ctx.fillRect(-24, -10, 48, 5);
+
+            // 眼睛與腮紅
+            ctx.fillStyle = '#1E293B';
+            ctx.beginPath();
+            ctx.arc(-8, -2, 3, 0, Math.PI * 2);
+            ctx.arc(8, -2, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FDA4AF';
+            ctx.beginPath();
+            ctx.ellipse(-13, 3, 3.5, 2, 0, 0, Math.PI * 2);
+            ctx.ellipse(13, 3, 3.5, 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 開朗笑容
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 3, 6.5, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // 胸前守護盾徽章
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🛡️', 0, 27);
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 6. 結算畫面與重新遊玩控制
+         * ============================================================================
+         */
+        function showResultScreen() {
+            const isLowScore = (currentMode === 'quiz' && quizCorrectCount <= 2) || (currentMode === 'arcade' && score < 400);
+            if (isLowScore) {
+                SFX.wrong();
+            } else {
+                SFX.win();
+            }
+            showSection('resultScreen');
+
+            document.getElementById('finalScoreText').textContent = score;
+            document.getElementById('finalLevelText').textContent = `Lv.${level}`;
+
+            const statLabel = document.getElementById('finalStatLabel');
+            const statValue = document.getElementById('finalStatValue');
+            const dodgedSummary = document.getElementById('dodgedSummaryText');
+
+            const badge = document.getElementById('resultBadgeEmoji');
+            const rankTitle = document.getElementById('resultRankTitle');
+            const heading = document.getElementById('resultHeading');
+            const summary = document.getElementById('resultSummary');
+
+            if (currentMode === 'quiz') {
+                statLabel.textContent = '情境答對題數';
+                statValue.textContent = `${quizCorrectCount} / ${QUIZ_QUESTIONS.length}`;
+                if (quizCorrectCount === QUIZ_QUESTIONS.length) {
+                    dodgedSummary.textContent = '已完整學習識別：偽裝毒咖啡包、喪屍煙彈、運毒車手陷阱、離席飲料與同儕壓力拒毒法！';
+                } else if (quizCorrectCount >= 3) {
+                    dodgedSummary.textContent = `已答對 ${quizCorrectCount} / ${QUIZ_QUESTIONS.length} 題，建議再複習答錯的情境，把所有偽裝陷阱都牢記在心喔！`;
+                } else {
+                    dodgedSummary.textContent = `本次僅答對 ${quizCorrectCount} / ${QUIZ_QUESTIONS.length} 題，尚未完整掌握所有拒毒重點，建議再挑戰一次加強記憶！`;
+                }
+
+                if (quizCorrectCount === QUIZ_QUESTIONS.length) {
+                    badge.textContent = '🏆';
+                    rankTitle.textContent = '台灣無毒青春守護神';
+                    heading.textContent = '太棒了！全數答對，完美識破所有毒品偽裝！';
+                    summary.textContent = '你擁有滿分的反毒免疫力，不僅能保護自己，也能提醒身邊朋友遠離誘惑！';
+                } else if (quizCorrectCount >= 3) {
+                    badge.textContent = '🎖️';
+                    rankTitle.textContent = '校園反毒小尖兵';
+                    heading.textContent = '表現不錯！已掌握多數拒毒重點';
+                    summary.textContent = '大部分偽裝陷阱都騙不到你，但還是要注意答錯的題目，隨時保持警覺喔！';
+                } else {
+                    badge.textContent = '⚠️';
+                    rankTitle.textContent = '需要加強防毒警覺';
+                    heading.textContent = '別灰心，多認識毒品偽裝就能避開風險！';
+                    summary.textContent = '這次答對題數較少，新興毒品常偽裝成日常零食或電子煙，建議再挑戰一次加強記憶！';
+                }
+            } else {
+                statLabel.textContent = '最高健康連擊';
+                statValue.textContent = `${maxCombo} Combo`;
+                if (dodgedHazards.size > 0) {
+                    const dodgedList = Array.from(dodgedHazards).join('、');
+                    dodgedSummary.textContent = `本局成功閃避偽裝危害：${dodgedList}！`;
+                } else {
+                    dodgedSummary.textContent = '本局尚未成功閃避偽裝危害，下次記得看清掉落物、靈活閃避喔！';
+                }
+
+                if (score >= 800) {
+                    badge.textContent = '🏆';
+                    rankTitle.textContent = '台灣無毒青春守護神';
+                    heading.textContent = '太棒了！反應超快，完美閃避毒品偽裝！';
+                    summary.textContent = '你擁有超強的反毒免疫力，不僅能保護自己，也能提醒身邊朋友遠離誘惑！';
+                } else if (score >= 400) {
+                    badge.textContent = '🎖️';
+                    rankTitle.textContent = '校園反毒小尖兵';
+                    heading.textContent = '表現很棒！具備敏銳的拒毒警覺！';
+                    summary.textContent = '大部分偽裝陷阱都騙不到你，記得隨時保持警覺，勇敢向毒品說不！';
+                } else {
+                    badge.textContent = '🛡️';
+                    rankTitle.textContent = '無毒青春見習生';
+                    heading.textContent = '再接再厲！看清偽裝就能保護自己！';
+                    summary.textContent = '新興毒品常偽裝成日常零食或電子煙，多練習幾次就能練就火眼金睛！';
+                }
+            }
+        }
+
+        function replayCurrentMode() {
+            if (currentMode === 'arcade') {
+                startArcadeMode();
+            } else {
+                startQuizMode();
+            }
+        }
+
+        function switchModeFromResult() {
+            if (currentMode === 'arcade') {
+                startQuizMode();
+            } else {
+                startArcadeMode();
+            }
+        }
+    </script>
+</body>
+</html>
